@@ -159,3 +159,89 @@ smart-stadium/
 ## Important
 
 This is a development starter, not a production ticketing platform. Payment processing, real authentication, persistent storage and concurrency-safe booking will be added in later modules. The demo API deliberately uses sample data.
+## Module 10: Integration, Security, Testing and CI
+
+### 1. Overview
+
+Module 10 strengthens the Smart Stadium Ticketing application through improved API security, standardized error handling, automated security tests, and continuous integration using GitHub Actions.
+
+### 2. Match API Security
+
+The match-management API uses role-based access checks for administrative operations.
+
+**Public endpoints**
+- `GET /api/matches`
+- `GET /api/matches/{id}`
+
+**Administrator-only endpoints**
+- `POST /api/matches`
+- `POST /api/matches/{id}/on-sale`
+- `POST /api/matches/{id}/sold-out`
+- `POST /api/matches/{id}/complete`
+- `POST /api/matches/{id}/cancel`
+
+Administrative requests require an administrator's bearer token in the Authorization header.
+
+- HTTP 401: Authentication required.
+- HTTP 403: Administrator access required.
+
+### 3. Standardized API Error Handling
+
+The `ApiExceptionHandler` provides consistent error responses for common API failures.
+
+| HTTP Status | Description |
+|---|---|
+| 400 | Invalid request or domain validation error |
+| 401 | Authentication required |
+| 403 | Administrator access required |
+| 404 | Requested match not found |
+
+Error responses include a timestamp, HTTP status code, error description, and explanatory message.
+
+### 4. Security Testing
+
+`MatchControllerSecurityTest.java` contains unit tests for administrator-only match operations.
+
+These tests verify that unauthorized operations are rejected and that the match-management service is not called when authorization fails.
+
+Run the tests using:
+
+```bash
+mvn test
+```
+
+Run the complete Maven verification using:
+
+```bash
+mvn clean verify
+```
+
+These are controller-level unit tests, not full end-to-end security tests.
+
+### 5. Continuous Integration
+
+The GitHub Actions workflow is located at `.github/workflows/ci.yml`.
+
+It automatically runs when code is pushed to the `main` branch or when a pull request targets `main`.
+
+The workflow:
+1. Checks out the repository.
+2. Sets up Java 21.
+3. Configures Maven dependency caching.
+4. Runs `mvn clean verify`.
+
+This helps detect build errors and failing tests automatically.
+
+### 6. Module 10 Deliverables
+
+- Administrator-only match-management operations.
+- Standardized API exception handling.
+- Controller-level security tests.
+- Automated Java 21 CI workflow.
+- Integration and security documentation.
+
+### 7. Current Project Limitations
+
+The project does not yet include a real payment gateway or a fully transactional multi-seat booking and seat-hold workflow.
+
+Existing limitations involving persistence, account management, ticket lifecycle, and check-in storage remain. Additional integration, security, persistence, and end-to-end testing would be required before production deployment.
