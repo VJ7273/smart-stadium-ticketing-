@@ -1,7 +1,9 @@
+
 package com.smartstadium.api;
 
 import com.smartstadium.api.dto.CreateMatchRequest;
 import com.smartstadium.api.dto.MatchResponse;
+import com.smartstadium.service.CurrentAccountResolver;
 import com.smartstadium.service.MatchManagementService;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
@@ -12,10 +14,15 @@ import java.util.List;
 @RestController
 @RequestMapping("/api/matches")
 public class MatchController {
-    private final MatchManagementService matchManagementService;
 
-    public MatchController(MatchManagementService matchManagementService) {
+    private final MatchManagementService matchManagementService;
+    private final CurrentAccountResolver currentAccountResolver;
+
+    public MatchController(
+            MatchManagementService matchManagementService,
+            CurrentAccountResolver currentAccountResolver) {
         this.matchManagementService = matchManagementService;
+        this.currentAccountResolver = currentAccountResolver;
     }
 
     @GetMapping
@@ -32,27 +39,57 @@ public class MatchController {
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    public MatchResponse create(@Valid @RequestBody CreateMatchRequest request) {
+    public MatchResponse create(
+            @Valid @RequestBody CreateMatchRequest request,
+            @RequestHeader(value = "Authorization", required = false)
+            String authorizationHeader) {
+
+        currentAccountResolver.requireAdmin(authorizationHeader);
+
         return MatchResponse.from(matchManagementService.create(request));
     }
 
     @PostMapping("/{id}/on-sale")
-    public MatchResponse putOnSale(@PathVariable String id) {
+    public MatchResponse putOnSale(
+            @PathVariable String id,
+            @RequestHeader(value = "Authorization", required = false)
+            String authorizationHeader) {
+
+        currentAccountResolver.requireAdmin(authorizationHeader);
+
         return MatchResponse.from(matchManagementService.putOnSale(id));
     }
 
     @PostMapping("/{id}/sold-out")
-    public MatchResponse markSoldOut(@PathVariable String id) {
+    public MatchResponse markSoldOut(
+            @PathVariable String id,
+            @RequestHeader(value = "Authorization", required = false)
+            String authorizationHeader) {
+
+        currentAccountResolver.requireAdmin(authorizationHeader);
+
         return MatchResponse.from(matchManagementService.markSoldOut(id));
     }
 
     @PostMapping("/{id}/complete")
-    public MatchResponse markCompleted(@PathVariable String id) {
+    public MatchResponse markCompleted(
+            @PathVariable String id,
+            @RequestHeader(value = "Authorization", required = false)
+            String authorizationHeader) {
+
+        currentAccountResolver.requireAdmin(authorizationHeader);
+
         return MatchResponse.from(matchManagementService.markCompleted(id));
     }
 
     @PostMapping("/{id}/cancel")
-    public MatchResponse cancel(@PathVariable String id) {
+    public MatchResponse cancel(
+            @PathVariable String id,
+            @RequestHeader(value = "Authorization", required = false)
+            String authorizationHeader) {
+
+        currentAccountResolver.requireAdmin(authorizationHeader);
+
         return MatchResponse.from(matchManagementService.cancel(id));
     }
 }
